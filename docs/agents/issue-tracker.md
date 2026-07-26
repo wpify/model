@@ -25,6 +25,14 @@ When set to `yes`, PRs run through the same labels and states as issues, using t
 
 GitHub shares one number space across issues and PRs, so a bare `#42` may be either — resolve with `gh pr view 42` and fall back to `gh issue view 42`.
 
+## Definition of done
+
+Before closing an issue or opening a PR that changes `src/`:
+
+1. Check `docs/agents/docs-map.md` for the documentation pages mapped to every changed source file.
+2. Update those pages (and `llms.txt` if pages were added/removed/renamed) in the same branch/commit, or record in the issue/PR why no documentation is affected.
+3. Tests pass.
+
 ## When a skill says "publish to the issue tracker"
 
 Create a GitHub issue.
