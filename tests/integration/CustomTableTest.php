@@ -80,6 +80,60 @@ class CustomTableTest extends TestCase {
 		$this->assertContains( 'payload', $columns );
 	}
 
+	public function test_migration_preserves_existing_unique_indexes_and_rows(): void {
+		global $wpdb;
+		$this->records->migrate();
+		$record = $this->make_record( 'Before upgrade', 1, 'unique-before-upgrade' );
+		// Force dbDelta over the existing schema, as happens after adding a column.
+		update_option( 'custom_table_wpify_test_records_version', 'previous-schema-version' );
+		$fresh = new RecordRepository();
+		$this->manager->register_repository( $fresh );
+		$fresh->migrate();
+		$this->assertSame( '', $wpdb->last_error );
+		$this->assertSame( 'Before upgrade', $fresh->get( $record->id )->title );
+		$this->assertNotSame( 'previous-schema-version', get_option( 'custom_table_wpify_test_records_version' ) );
+		$this->assertTrue( $fresh->transaction( static fn(): bool => true ) );
+		$indexes = $wpdb->get_results( "SHOW INDEX FROM {$wpdb->prefix}wpify_test_records WHERE Key_name = 'code'" );
+		$this->assertCount( 1, $indexes );
+		$this->assertSame( '0', (string) $indexes[0]->Non_unique );
+	}
+
+	public function test_transaction_rolls_back_model_writes_and_preserves_outer_transaction(): void {
+		// WordPress's test isolation already owns the outer transaction.
+		$this->records->migrate();
+		try {
+			$this->records->transaction( function (): void {
+				$this->make_record( 'Rolled back' );
+				throw new \RuntimeException( 'Abort operation' );
+			} );
+			$this->fail( 'Expected callback failure.' );
+		} catch ( \RuntimeException $error ) {
+			$this->assertSame( 'Abort operation', $error->getMessage() );
+		}
+		$this->assertSame( array(), $this->records->find() );
+		$this->assertTrue( ( new \Wpify\Model\Transaction( $GLOBALS['wpdb'] ) )->is_active() );
+		$this->assertSame( 42, $this->records->transaction( static fn(): int => 42 ) );
+	}
+
+	public function test_lazy_migration_is_refused_inside_a_managed_transaction(): void {
+		$this->records->migrate();
+		$late = new class() extends RecordRepository {
+			public function table_name(): string {
+				return 'wpify_test_late_transaction_table';
+			}
+		};
+		delete_option( 'custom_table_wpify_test_late_transaction_table_version' );
+		try {
+			$this->records->transaction( function () use ( $late ): void {
+				$late->migrate();
+			} );
+			$this->fail( 'Expected migration guard.' );
+		} catch ( SqlException $error ) {
+			$this->assertSame( 'Migrate custom tables before starting a transaction.', $error->getMessage() );
+		}
+		$this->assertTrue( ( new \Wpify\Model\Transaction( $GLOBALS['wpdb'] ) )->is_active() );
+	}
+
 	public function test_columns_describes_all_column_props(): void {
 		$columns = $this->records->columns();
 

@@ -10,3 +10,7 @@
 .phpdoc
 /wordpress/
 .phpunit.result.cache
+
+# Claude Code local state (committed: settings.json, hooks/)
+/.claude/settings.local.json
+/.claude/worktrees/

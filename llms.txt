@@ -1,0 +1,52 @@
+# wpify/model
+
+> PHP 8 library giving WordPress data an object-oriented API: typed model classes with lazily resolved properties, repositories for all reads/writes, and a Manager wiring them together. Covers posts, terms, users, comments, sites, menus, WooCommerce products/orders, and custom database tables.
+
+Terminology is defined in CONTEXT.md; use it exactly. The rule: models hold the data, repositories talk to WordPress, the Manager wires them together. `create()` never persists — `save()` on the repository does.
+
+## Getting started
+
+- [Installation](docs/getting-started/installation.md): requirements, composer require, bootstrapping the Manager in a plugin, registering custom repositories
+- [Quickstart](docs/getting-started/quickstart.md): full CRUD on the built-in Post model in numbered, pasteable steps, plus a first custom model
+
+## Concepts
+
+- [Architecture](docs/concepts/architecture.md): the Model/Repository/Manager split, how a property read flows, the 18 built-in repositories
+- [Property resolution](docs/concepts/property-resolution.md): the lazy __get pipeline — cache, accessor methods, source attributes, type coercion, cache invalidation, readonly semantics
+- [Persistence](docs/concepts/persistence.md): what create/save/delete actually do per model family, which WP functions they call, failure exceptions
+
+## Guides (task recipes)
+
+- [Custom post type models](docs/guides/custom-post-types.md): define a model + repository for a CPT with meta, computed props, relations, custom finders — the canonical extension example
+- [Custom taxonomy models](docs/guides/custom-taxonomies.md): term model + repository for a custom taxonomy, term meta, parent/child, attaching terms to posts
+- [Meta fields](docs/guides/meta-fields.md): #[Meta] keys, typed props, when meta is written per family, custom persistence
+- [Model properties](docs/guides/model-properties.md): get_/set_/persist_ accessor methods, AliasOf, AccessorObject, ReadOnlyProperty, to_array
+- [Relations](docs/guides/relations.md): every relation attribute with examples; which persist on save and which are read-only
+- [Querying](docs/guides/querying.md): get() semantics per family, find() argument pass-through and changed defaults, finders, pagination
+- [Custom tables](docs/guides/custom-tables.md): #[Column] schema, automatic migrations, CRUD, the array where-syntax, uninstall
+- [WooCommerce models](docs/guides/woocommerce.md): products, orders, order items; requires WooCommerce; save/create semantics differ from WP models
+- [Menus](docs/guides/menus.md): menus by theme location, nested MenuItem trees, rendering navigation
+- [Multisite](docs/guides/multisite.md): Site models; multisite-only, immediate meta write-through
+- [Troubleshooting](docs/guides/troubleshooting.md): error message → cause → fix, including the common traps
+
+## Reference
+
+- [Manager](docs/reference/manager.md): constructor, register_repository, get_repository vs get_model_repository, default repositories table
+- [Model](docs/reference/model.md): base class API — source(), props(), refresh(), to_array(), magic accessors, ArrayAccess
+- [Repository](docs/reference/repository.md): shared repository contract — create(), type coercion table, conventions concrete repositories follow
+- [Attributes](docs/reference/attributes.md): all 17 PHP attributes with parameter tables, usage, and persistence behavior
+- [Transactions](docs/reference/transactions.md): atomic custom-table writes, savepoint nesting, migration preparation and rollback limits
+- [CustomTableRepository](docs/reference/custom-table-repository.md): constructor flags, migration/versioning, CRUD signatures, where-array grammar, exceptions
+- [Post models](docs/reference/models/post.md): Post, Page, Attachment properties and PostRepository methods
+- [Term models](docs/reference/models/term.md): Term, Category, PostTag properties and TermRepository methods
+- [User model](docs/reference/models/user.md): User properties and UserRepository methods
+- [Comment model](docs/reference/models/comment.md): Comment properties and CommentRepository methods
+- [Site model](docs/reference/models/site.md): Site properties and SiteRepository methods (multisite)
+- [Menu models](docs/reference/models/menu.md): Menu and MenuItem properties and repositories
+- [Product models](docs/reference/models/product.md): Product and ProductCat properties and repositories (WooCommerce)
+- [Order models](docs/reference/models/order.md): Order and order item models and repositories (WooCommerce)
+
+## Optional
+
+- [Domain glossary](CONTEXT.md): ubiquitous language for models, repositories, sources, resolution
+- [Docs map for maintainers](docs/agents/docs-map.md): which pages to update when a source file changes
