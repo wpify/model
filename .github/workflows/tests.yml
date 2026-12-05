@@ -21,6 +21,15 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+      - name: Use archived Debian packages for the PHP 8.0 image
+        if: matrix.php == '8.0'
+        run: |
+          docker build --tag wordpress:php8.0 - <<'DOCKERFILE'
+          FROM wordpress:php8.0
+          RUN sed -i 's|http://deb.debian.org|https://archive.debian.org|g; s|http://security.debian.org|https://archive.debian.org|g; /bullseye-updates/d' /etc/apt/sources.list \
+              && printf 'Acquire::Check-Valid-Until "false";\n' > /etc/apt/apt.conf.d/99archive \
+              && apt-get update
+          DOCKERFILE
       - run: npx wp-env start
       - run: npx wp-env run tests-cli --env-cwd=wp-content/wpify-model composer install --no-interaction
       - run: npx wp-env run tests-cli --env-cwd=wp-content/wpify-model vendor/bin/phpunit
