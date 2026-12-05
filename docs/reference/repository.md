@@ -245,3 +245,5 @@ All library exceptions extend `Wpify\Model\Exceptions\ModelException`; the [trou
 - [Attributes](attributes.md) — every source and relation attribute
 - [Custom table repository](custom-table-repository.md) — the `$wpdb`-backed repository
 - [Querying guide](../guides/querying.md) — `get()`/`find()` semantics across families
+
+`ModelException` also accepts an optional fourth constructor argument, `?Throwable $previous`, without changing the existing third `WP_Error` argument. Transaction rollback errors use it to retain the original failure through `getPrevious()`.

@@ -109,6 +109,8 @@ echo $repo->primary_key();
 // result: id
 ```
 
+Unique indexes use the column name as their explicit SQL index name (`UNIQUE KEY code (code)`). This lets `dbDelta()` recognize existing indexes during later schema migrations, including indexes originally created without an explicit name.
+
 ### `migrate(): void`
 
 Generates a dbDelta-compatible `CREATE TABLE` statement from the `#[Column]` attributes and runs `dbDelta()` when the schema has changed. The version is not a number — it is the `md5()` hash of the generated SQL, stored in the option `custom_table_{table_name}_version` (note: the **unprefixed** table name in the option key). Any change to a `Column` attribute changes the hash and triggers `dbDelta()` on next use.
@@ -122,8 +124,15 @@ Behavior in detail:
 
 - Skips silently when the table was already migrated during this request, or when the stored hash matches the current one.
 - Loads `wp-admin/includes/upgrade.php` on demand if `dbDelta()` is not defined yet (safe to call on the front end).
+- After a successful upgrade, both the stored version and the repository’s cached version reflect the new schema in the same request.
 - If `$wpdb->last_error` is non-empty after `dbDelta()`, the new version is **not** stored and **no exception is thrown** — the migration silently retries on the next request.
 - All dbDelta quirks apply: removed columns and keys are never dropped, and foreign keys through dbDelta are historically fragile.
+
+### `transaction( callable $operation ): mixed`
+
+Prepares this repository's schema, then commits the callback's database writes or rolls them back on a thrown `Throwable`. Existing transactions are joined using a savepoint. Prepare other participating tables before entry. Pending migrations inside a library-managed transaction are refused with `SqlException`.
+
+See [transactions](transactions.md) for nesting, errors, migration requirements and cache/side-effect limits.
 
 ### `drop_table(): bool`
 
@@ -339,3 +348,5 @@ All library exceptions live in the `Wpify\Model\Exceptions` namespace.
 - [Model reference](model.md) — the model API the hydrated instances expose
 - [Persistence concepts](../concepts/persistence.md) — how `save()` works across all model families
 - [Troubleshooting](../guides/troubleshooting.md) — including "insert created a duplicate row"
+
+When reusing a repository across `switch_to_blog()` calls, schema SQL, version and migration caches reset when its physical table changes. Each shop therefore checks/migrates its own prefixed table. Prepare the participating shop’s tables before entering a transaction.

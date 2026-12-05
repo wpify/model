@@ -22,7 +22,8 @@ Pages that always apply to broad changes: `docs/guides/troubleshooting.md` (new/
 | `src/Comment.php`, `src/CommentRepository.php` | `docs/reference/models/comment.md` |
 | `src/Site.php`, `src/SiteRepository.php` | `docs/reference/models/site.md`, `docs/guides/multisite.md` |
 | `src/Menu.php`, `src/MenuRepository.php`, `src/MenuItem.php`, `src/MenuItemRepository.php` | `docs/reference/models/menu.md`, `docs/guides/menus.md` |
-| `src/CustomTableRepository.php` | `docs/reference/custom-table-repository.md`, `docs/guides/custom-tables.md` |
+| `src/CustomTableRepository.php` | `docs/reference/custom-table-repository.md`, `docs/guides/custom-tables.md`, `docs/reference/transactions.md` |
+| `src/Transaction.php` | `docs/reference/transactions.md`, `docs/concepts/persistence.md`, `docs/guides/troubleshooting.md` |
 | `src/Product.php`, `src/ProductRepository.php`, `src/ProductCat.php`, `src/ProductCatRepository.php` | `docs/reference/models/product.md`, `docs/guides/woocommerce.md` |
 | `src/Order*.php` (all order/order-item classes) | `docs/reference/models/order.md`, `docs/guides/woocommerce.md` |
 | `composer.json` (PHP requirement, package name) | `docs/getting-started/installation.md`, `README.md` |

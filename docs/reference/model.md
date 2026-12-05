@@ -228,3 +228,5 @@ See [Troubleshooting](../guides/troubleshooting.md) for the error-message-to-fix
 - [Manager](manager.md) — registering and looking up repositories
 - [Attributes](attributes.md) — every source and relation attribute
 - [Model properties](../guides/model-properties.md) — accessors, readonly, defaults, `to_array()` patterns
+
+`ModelException` also accepts an optional fourth constructor argument, `?Throwable $previous`, without changing the existing third `WP_Error` argument. Transaction rollback errors use it to retain the original failure through `getPrevious()`.

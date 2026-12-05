@@ -440,3 +440,14 @@ are never thrown; `Manager.php` imports nonexistent `Factories\DefaultStorageFac
 Bugs #1 and #28–#41 are fixed; every previously skipped test is now a passing regression test.
 Suite: **168 single-site + 8 multisite tests, 0 skips**. The only unchecked items left are the
 3 unreachable WooCommerce `WP_Error` branches noted above.
+
+## Transactions
+
+- [x] `Transaction::run()` — root commit/rollback, callback result, nested savepoints, external ownership, failed transaction statements and lost-transaction detection
+- [x] `Transaction::is_active()` — root and externally started transaction state
+- [x] `Transaction::is_running()` — managed scope tracking and cleanup on failure
+- [x] `CustomTableRepository::transaction()` — model rollback and migration preconditions
+- [x] Shared custom-table repositories reset schema caches across shop switches
+- [x] Schema upgrade preserves existing unique indexes and rows, updates the cached/stored version, and allows a subsequent transaction in the same request
+
+Transaction work verified on PHP 8.4 with wp-env: 180 single-site tests / 515 assertions, and 9 multisite tests / 27 assertions.

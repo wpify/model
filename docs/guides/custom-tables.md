@@ -106,6 +106,8 @@ CREATE TABLE wp_book_loans (
 > [!NOTE]
 > All the usual `dbDelta()` quirks apply: it never drops columns or keys you remove from the model, and foreign-key clauses are historically fragile in `dbDelta()`. Verify schema changes on a staging site, and treat removed columns as leftovers you clean up manually.
 
+Unique column indexes are named after the column so later `dbDelta()` migrations recognize them. A successful upgrade refreshes the version immediately; further operations on that repository in the same request use the upgraded schema.
+
 ### Manual migration
 
 For production plugins, prefer migrating on the activation hook instead of during a front-end request: construct the repository with `auto_migrate: false` and call `migrate()` yourself.
@@ -471,3 +473,9 @@ All parameters are optional named arguments of the attribute constructor.
 - [Querying models](querying.md) — retrieving built-in WordPress models
 - [Custom post types](custom-post-types.md) — the `Book` model this guide's `book_id` points at
 - [Troubleshooting](troubleshooting.md) — error message → cause → fix
+
+## Atomic writes
+
+Use `$repository->transaction( $callback )` to save related custom-table rows together. Prepare other participating tables before entry, and keep HTTP, emails and other external effects outside the callback. Existing transactions use savepoints. See [transactions](../reference/transactions.md) for examples and rollback limitations.
+
+When reusing a repository across `switch_to_blog()` calls, schema SQL, version and migration caches reset when its physical table changes. Each shop therefore checks/migrates its own prefixed table. Prepare the participating shop’s tables before entering a transaction.

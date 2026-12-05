@@ -191,3 +191,7 @@ Catch `Wpify\Model\Exceptions\ModelException` to handle every failure the librar
 - [Custom tables](../guides/custom-tables.md) — persistence for custom table models
 - [WooCommerce](../guides/woocommerce.md) · [Multisite](../guides/multisite.md)
 - [Repository reference](../reference/repository.md) — the shared repository contract
+
+## Custom-table transactions
+
+`CustomTableRepository::transaction()` and the `Transaction` helper group database writes with rollback on exceptions and savepoint-based nesting. They do not roll back WordPress caches, in-memory models or hook side effects. See [transactions](../reference/transactions.md) before grouping writes across repositories.

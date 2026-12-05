@@ -35,6 +35,7 @@ Terminology is defined in CONTEXT.md; use it exactly. The rule: models hold the 
 - [Model](docs/reference/model.md): base class API — source(), props(), refresh(), to_array(), magic accessors, ArrayAccess
 - [Repository](docs/reference/repository.md): shared repository contract — create(), type coercion table, conventions concrete repositories follow
 - [Attributes](docs/reference/attributes.md): all 17 PHP attributes with parameter tables, usage, and persistence behavior
+- [Transactions](docs/reference/transactions.md): atomic custom-table writes, savepoint nesting, migration preparation and rollback limits
 - [CustomTableRepository](docs/reference/custom-table-repository.md): constructor flags, migration/versioning, CRUD signatures, where-array grammar, exceptions
 - [Post models](docs/reference/models/post.md): Post, Page, Attachment properties and PostRepository methods
 - [Term models](docs/reference/models/term.md): Term, Category, PostTag properties and TermRepository methods

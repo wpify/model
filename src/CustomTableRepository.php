@@ -31,6 +31,19 @@ abstract class CustomTableRepository extends Repository {
 	private string $current_version = '';
 
 	private bool $migrated = false;
+	private string $migration_table = '';
+
+	/** Reset schema caches when a shared repository switches physical tables. */
+	private function prepare_table_context(): void {
+		$table = $this->prefixed_table_name();
+		if ( $table !== $this->migration_table ) {
+			$this->migration_table = $table;
+			$this->sql = '';
+			$this->version = '';
+			$this->current_version = '';
+			$this->migrated = false;
+		}
+	}
 
 	/**
 	 * Repository constructor.
@@ -64,6 +77,7 @@ abstract class CustomTableRepository extends Repository {
 	 * @throws ReflectionException
 	 */
 	private function create_table_sql(): string {
+		$this->prepare_table_context();
 		if ( empty( $this->sql ) ) {
 			$columns      = array();
 			$unique_keys  = array();
@@ -85,7 +99,7 @@ abstract class CustomTableRepository extends Repository {
 
 			if ( count( $unique_keys ) > 0 ) {
 				foreach ( $unique_keys as $unique_key ) {
-					$columns[] = sprintf( "UNIQUE KEY (%s)", $unique_key );
+					$columns[] = sprintf( "UNIQUE KEY %s (%s)", $unique_key, $unique_key );
 				}
 			}
 			if ( count( $foreign_keys ) > 0 ) {
@@ -162,6 +176,7 @@ abstract class CustomTableRepository extends Repository {
 	 * @throws ReflectionException
 	 */
 	private function version(): string {
+		$this->prepare_table_context();
 
 		if ( empty( $this->version ) ) {
 			$this->version = md5( $this->create_table_sql() );
@@ -178,7 +193,8 @@ abstract class CustomTableRepository extends Repository {
 	 * @return string
 	 */
 	private function current_version( string $new_version = '' ): string {
-		if ( $this->current_version ) {
+		$this->prepare_table_context();
+		if ( $this->current_version && '' === $new_version ) {
 			return $this->current_version;
 		}
 
@@ -228,6 +244,7 @@ abstract class CustomTableRepository extends Repository {
 	 * @throws ReflectionException
 	 */
 	public function migrate(): void {
+		$this->prepare_table_context();
 		global $wpdb;
 
 		if ( $this->migrated ) {
@@ -236,6 +253,10 @@ abstract class CustomTableRepository extends Repository {
 
 		if ( $this->version() === $this->current_version() ) {
 			return;
+		}
+
+		if ( Transaction::is_running( $this->db() ) ) {
+			throw new SqlException( 'Migrate custom tables before starting a transaction.' );
 		}
 
 		if ( ! function_exists( 'dbDelta' ) ) {
@@ -273,6 +294,28 @@ abstract class CustomTableRepository extends Repository {
 		global $wpdb;
 
 		return $wpdb;
+	}
+
+	/**
+	 * Run database writes atomically, preparing this repository before entry.
+	 *
+	 * Migrate any other participating custom tables before calling this method.
+	 *
+	 * @template T
+	 * @param callable(): T $operation Database-only operation.
+	 * @return T
+	 * @throws SqlException When migration or transaction control fails.
+	 */
+	public function transaction( callable $operation ): mixed {
+		$transaction = new Transaction( $this->db() );
+		if ( $transaction->is_active() && $this->auto_migrate && ! $this->migrated && $this->version() !== $this->current_version() ) {
+			throw new SqlException( 'Migrate custom tables before starting a transaction.' );
+		}
+		$this->auto_migrate();
+		if ( $this->auto_migrate && $this->version() !== $this->current_version() ) {
+			throw new SqlException( 'Could not migrate a transaction repository.' );
+		}
+		return $transaction->run( $operation );
 	}
 
 	/**

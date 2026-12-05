@@ -261,3 +261,15 @@ The full insert/update semantics and query syntax are in the [Custom tables guid
 - [Model reference](../reference/model.md) — the exceptions each model method can throw
 - [Repository reference](../reference/repository.md) — the shared repository contract
 - [Meta fields](./meta-fields.md) · [Custom post types](./custom-post-types.md) · [Custom tables](./custom-tables.md) · [WooCommerce](./woocommerce.md) · [Multisite](./multisite.md)
+
+## Transaction errors
+
+- **Migrate custom tables before starting a transaction.** A participating table needs schema preparation. Call its `migrate()` before the outer transaction starts.
+- **Could not migrate a transaction repository.** Schema preparation failed; inspect the database error before retrying.
+- **Transactions require a mysqli-backed wpdb connection.** The helper supports WordPress's mysqli connection, not alternative database adapters.
+- **Transaction statement failed: …** Begin, savepoint, commit or rollback failed. Inspect the database message and reconcile uncertain commits before retrying.
+- **Transaction was lost or the database connection changed.** The callback changed transaction state, the server aborted it or the connection was replaced. Do not treat the callback as committed.
+- **The database connection changed during a transaction statement.** A reconnect interrupted transaction control. Reconcile the outcome before retrying.
+- **Transaction rollback failed: …** Rollback could not complete; `getPrevious()` retains the original failure. The connection must be treated as requiring recovery.
+
+See [transactions](../reference/transactions.md) for supported operations and side-effect limits.

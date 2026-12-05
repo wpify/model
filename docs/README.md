@@ -56,6 +56,7 @@ Object-oriented access to WordPress data: typed models, repositories, one Manage
 | [Repository](reference/repository.md) | The shared repository contract and type coercion |
 | [Attributes](reference/attributes.md) | All 17 property attributes |
 | [CustomTableRepository](reference/custom-table-repository.md) | Custom table CRUD, migrations, query grammar |
+| [Transactions](reference/transactions.md) | Atomic custom-table writes, nesting and rollback limits |
 | [Post models](reference/models/post.md) | Post, Page, Attachment |
 | [Term models](reference/models/term.md) | Term, Category, PostTag |
 | [User model](reference/models/user.md) | User |
